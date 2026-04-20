@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>For My Jan ❤️</title>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.5.1/dist/confetti.browser.min.js"></script>
+    <style>
+        :root { --main-pink: #ff69b4; --soft-pink: #fff0f5; --dark-pink: #d02090; }
+        body { background: var(--soft-pink); font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; text-align: center; margin: 0; overflow: hidden; height: 100vh; display: flex; justify-content: center; align-items: center; }
+        
+        .box { background: white; width: 90%; max-width: 400px; padding: 25px; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); border: 2px solid #ffb6c1; position: relative; z-index: 10; }
+        
+        /* Pattern Design */
+        .pattern-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; width: 180px; margin: 25px auto; }
+        .dot { width: 22px; height: 22px; background: #ffe4e1; border: 2px solid #ffb6c1; border-radius: 50%; cursor: pointer; transition: 0.3s; margin: auto; }
+        .dot.active { background: var(--main-pink); transform: scale(1.2); box-shadow: 0 0 15px var(--main-pink); }
+
+        /* Slideshow Screen */
+        #slideshow-screen { display: none; width: 100%; height: 100%; position: fixed; top: 0; left: 0; background: var(--soft-pink); flex-direction: column; justify-content: center; align-items: center; z-index: 20; }
+        .slide { display: none; animation: slideIn 0.6s ease-out; width: 85%; max-width: 380px; }
+        .slide img { width: 100%; height: 380px; object-fit: cover; border-radius: 15px; border: 6px solid white; box-shadow: 0 8px 20px rgba(0,0,0,0.15); background: #fdfdfd; }
+        
+        .caption { background: white; padding: 15px; border-radius: 12px; margin-top: 15px; color: var(--dark-pink); font-weight: bold; border: 1px solid #ffb6c1; font-size: 15px; box-shadow: 0 4px 10px rgba(0,0,0,0.05); }
+        
+        .nav-btn { margin-top: 20px; padding: 12px 35px; background: var(--main-pink); color: white; border: none; border-radius: 25px; cursor: pointer; font-weight: bold; font-size: 16px; transition: 0.3s; box-shadow: 0 4px 15px rgba(255, 105, 180, 0.4); z-index: 30; }
+        .nav-btn:hover { background: var(--dark-pink); transform: translateY(-2px); }
+
+        @keyframes slideIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* Balloons */
+        .balloon { position: absolute; bottom: -100px; width: 45px; height: 60px; border-radius: 50%; animation: floatUp 7s linear infinite; opacity: 0.7; pointer-events: none; }
+        @keyframes floatUp { to { transform: translateY(-120vh) rotate(30deg); } }
+    </style>
+</head>
+<body>
+
+    <div id="lock-screen" class="box">
+        <h2 style="color: var(--dark-pink); margin-top: 0;">Draw "M" to Start 🎀</h2>
+        <p style="font-size: 13px; color: #888;">Connect dots in M shape</p>
+        <div class="pattern-grid">
+            <div class="dot" onclick="mark(this, '1')"></div><div></div><div class="dot" onclick="mark(this, '3')"></div>
+            <div class="dot" onclick="mark(this, '4')"></div><div class="dot" onclick="mark(this, '5')"></div><div class="dot" onclick="mark(this, '6')"></div>
+            <div class="dot" onclick="mark(this, '7')"></div><div></div><div class="dot" onclick="mark(this, '9')"></div>
+        </div>
+        <button class="nav-btn" onclick="checkPattern()">Unlock 🔓</button>
+    </div>
+
+    <div id="slideshow-screen">
+        <div id="slides-container">
+            </div>
+
+        <div id="final-wish" class="slide">
+            <h1 style="color: var(--dark-pink); margin-bottom: 10px;">HAPPY BIRTHDAY JAN! 🎂</h1>
+            <div class="caption" style="text-align: center; background: #fff5f7; line-height: 1.6;">
+                I love u mery bachyy hmesha kush rho merii jannn.. mera chuza bara hogya h or mery sth rehna hmesha! ❤️✨ 
+                <br><br>
+                <b>FINALLY 18+ YAYAYAYAYYAY! 🥳🎉💃🎈🎊✨</b>
+            </div>
+        </div>
+
+        <button id="nextBtn" class="nav-btn" onclick="nextSlide()">Next Memory ✨</button>
+    </div>
+
+<script>
+    let pattern = [];
+    const captions = [
+        "Hamari pehli mulaqat! ✨", "You look like a doll here! 🥰", 
+        "This day was so special! 🌸", "My favorite memory! ❤️", 
+        "Hamesha sath rehna! 🫂", "Cutest person on earth! 🎀", 
+        "Hasi mazaaq aur hum! 😂", "Meri dunya ho tum! 🌍", 
+        "Best friends forever! 🤝", "Happy 18th, Chuze! 🐣"
+    ];
+
+    function mark(el, id) {
+        el.classList.add('active');
+        if(!pattern.includes(id)) pattern.push(id);
+    }
+
+    function checkPattern() {
+        // M check logic
+        if (pattern.includes("1") && pattern.includes("7") && pattern.includes("5") && pattern.includes("3") && pattern.includes("9")) {
+            initSlides();
+            document.getElementById('lock-screen').style.display = 'none';
+            document.getElementById('slideshow-screen').style.display = 'flex';
+            showSlide(0);
+            startBalloons();
+        } else {
+            alert("Pattern wrong! Draw 'M' shape.");
+            pattern = [];
+            document.querySelectorAll('.dot').forEach(d => d.classList.remove('active'));
+        }
+    }
+
+    function initSlides() {
+        const container = document.getElementById('slides-container');
+        for (let i = 1; i <= 10; i++) {
+            let slide = document.createElement('div');
+            slide.className = 'slide';
+            slide.id = 'slide' + (i-1);
+            
+            // Smart Image Handling: Try to load as .jpg, fallback is automatic via CSS background or alt
+            slide.innerHTML = `
+                <img src="${i}.jpg" onerror="this.src='${i}.jpeg'; this.onerror=function(){this.src='${i}.JPG'};" alt="Memory ${i}">
+                <div class="caption">${captions[i-1]}</div>
+            `;
+            container.appendChild(slide);
+        }
+    }
+
+    let currentSlide = 0;
+    function showSlide(n) {
+        document.querySelectorAll('.slide').forEach(s => s.style.display = 'none');
+        let s = document.getElementById('slide' + n);
+        if(s) s.style.display = 'block';
+        
+        if(n === 10) { // After 10 images
+            document.getElementById('final-wish').style.display = 'block';
+            document.getElementById('nextBtn').style.display = 'none';
+            confetti({ particleCount: 200, spread: 80, origin: { y: 0.6 } });
+        }
+    }
+
+    function nextSlide() {
+        currentSlide++;
+        showSlide(currentSlide);
+    }
+
+    function startBalloons() {
+        setInterval(() => {
+            let b = document.createElement("div");
+            b.className = "balloon";
+            b.style.left = Math.random() * 100 + "vw";
+            b.style.background = ["#ff69b4", "#ffb6c1", "#ff1493", "#ffc0cb"][Math.floor(Math.random()*4)];
+            document.body.appendChild(b);
+            setTimeout(() => b.remove(), 7000);
+        }, 400);
+    }
+</script>
+</body>
+</html>
